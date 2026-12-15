@@ -123,6 +123,40 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
     });
   }
 
+  void terimaPilihanDariBeranda(Map<Produk, int> pilihan) {
+    if (pilihan.isEmpty) return;
+
+    int jumlahJenisMasuk = 0;
+    setState(() {
+      pilihan.forEach((produk, qtyDiminta) {
+        if (produk.id == null || produk.stok <= 0 || qtyDiminta <= 0) return;
+
+        final existing = _cart[produk.id!];
+        final qtySekarang = existing?.kuantiti ?? 0;
+        final targetQty = (qtySekarang + qtyDiminta).clamp(1, produk.stok);
+
+        if (targetQty > qtySekarang) {
+          _cart[produk.id!] = CartItem(produk: produk, kuantiti: targetQty);
+          jumlahJenisMasuk++;
+        }
+      });
+    });
+
+    if (jumlahJenisMasuk > 0 && mounted) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 1),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: warnaForestGreen,
+          content: Text(
+            '$jumlahJenisMasuk jenis produk dari Beranda masuk ke keranjang Kasir',
+          ),
+        ),
+      );
+    }
+  }
+
   void _kurangiDariCart(int idProduk) {
     setState(() {
       if (_cart.containsKey(idProduk)) {
@@ -337,8 +371,9 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                                     fontFamily: 'Georgia',
                                     fontStyle: FontStyle.italic,
                                     fontSize: 10,
-                                    color:
-                                        warnaForestGreen.withValues(alpha: 0.7),
+                                    color: warnaForestGreen.withValues(
+                                      alpha: 0.7,
+                                    ),
                                   ),
                                 ),
                                 Text(

@@ -24,12 +24,31 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       GlobalKey<RiwayatTransaksiPageState>();
 
   late final List<Widget> _pages = [
-    DashboardPage(key: _dashboardKey),
+    DashboardPage(
+      key: _dashboardKey,
+      onBukaKasir: () => _pindahKeKasirDenganPilihan(),
+    ),
     TransaksiPosPage(key: _posKey),
     const StokPage(),
     RiwayatTransaksiPage(key: _riwayatKey),
     const ProfilTokoPage(),
   ];
+
+  void _pindahKeKasirDenganPilihan() {
+    final dashboardState = _dashboardKey.currentState;
+    final pilihan = dashboardState?.getPilihanProdukTerpilih() ?? {};
+
+    setState(() {
+      _currentIndex = 1;
+    });
+
+    _posKey.currentState?.muatSesiKasirDanPelanggan();
+    _posKey.currentState?.muatKatalogProduk();
+    if (pilihan.isNotEmpty) {
+      _posKey.currentState?.terimaPilihanDariBeranda(pilihan);
+      dashboardState?.bersihkanPilihanTerpilih();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +68,15 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) {
+            if (index == 1) {
+              _pindahKeKasirDenganPilihan();
+              return;
+            }
             setState(() {
               _currentIndex = index;
             });
             if (index == 0) {
               _dashboardKey.currentState?.muatDataProduk();
-            } else if (index == 1) {
-              _posKey.currentState?.muatSesiKasirDanPelanggan();
-              _posKey.currentState?.muatKatalogProduk();
             } else if (index == 3) {
               _riwayatKey.currentState?.muatDataRiwayat();
             }
