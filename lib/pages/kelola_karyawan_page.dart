@@ -79,7 +79,14 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.red),
             SizedBox(width: 8),
-            Text('Hapus Karyawan?', style: TextStyle(color: warnaForestGreen)),
+            Text(
+              'Hapus Karyawan?',
+              style: TextStyle(
+                fontFamily: 'Georgia',
+                fontWeight: FontWeight.bold,
+                color: warnaForestGreen,
+              ),
+            ),
           ],
         ),
         content: Text(
@@ -143,15 +150,46 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isCashierSet =
+        _activeCashierId != null &&
+        _activeCashierName.trim().isNotEmpty &&
+        _activeCashierName != 'Belum Ditentukan';
+
     return Scaffold(
       backgroundColor: warnaCreamBg,
       appBar: AppBar(
-        title: const Text(
-          'Kelola Karyawan & Kasir',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.badge_outlined,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Kelola Karyawan & Kasir',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 18.5,
+                letterSpacing: 0.5,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
@@ -168,18 +206,20 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
         children: [
           // 1. BANNER KASIR AKTIF ON-DUTY
           Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
               color: warnaForestGreen,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: warnaAccentOrange.withValues(alpha: 0.7),
+                color: isCashierSet
+                    ? warnaSoftSage.withValues(alpha: 0.5)
+                    : warnaAccentOrange.withValues(alpha: 0.85),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: warnaForestGreen.withValues(alpha: 0.2),
+                  color: warnaForestGreen.withValues(alpha: 0.18),
                   blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
@@ -187,16 +227,19 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
             ),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 22,
-                  backgroundColor: warnaCreamBg,
+                  backgroundColor:
+                      isCashierSet ? warnaCreamBg : warnaSoftOrange,
                   child: Icon(
-                    Icons.verified_user_rounded,
+                    isCashierSet
+                        ? Icons.verified_user_rounded
+                        : Icons.schedule_rounded,
                     color: warnaAccentOrange,
-                    size: 26,
+                    size: 24,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,20 +247,34 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                       Text(
                         'KASIR AKTIF BERJAGA SAAT INI',
                         style: TextStyle(
-                          color: warnaCreamBg.withValues(alpha: 0.8),
-                          fontSize: 11,
+                          color: warnaCreamBg.withValues(alpha: 0.82),
+                          fontSize: 10.5,
                           fontWeight: FontWeight.bold,
+                          letterSpacing: 0.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         _activeCashierName,
-                        style: const TextStyle(
-                          color: warnaCreamBg,
+                        style: TextStyle(
+                          fontFamily: 'Georgia',
+                          color: isCashierSet
+                              ? warnaCreamBg
+                              : warnaSoftOrange,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (!isCashierSet) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          'Tekan ikon bintang pada staf di bawah untuk menetapkan shift.',
+                          style: TextStyle(
+                            color: warnaCreamBg.withValues(alpha: 0.78),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -251,7 +308,7 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 96),
                   itemCount: daftarStaf.length,
                   itemBuilder: (context, index) {
                     final staf = daftarStaf[index];
@@ -266,12 +323,12 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                           color: isActive
                               ? warnaAccentOrange
                               : warnaForestGreen.withValues(alpha: 0.15),
-                          width: isActive ? 2 : 1,
+                          width: isActive ? 1.8 : 1,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: warnaForestGreen.withValues(alpha: 0.06),
-                            blurRadius: 6,
+                            blurRadius: 7,
                             offset: const Offset(0, 2),
                           ),
                         ],
@@ -279,7 +336,7 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
-                          vertical: 6,
+                          vertical: 7,
                         ),
                         leading: CircleAvatar(
                           backgroundColor: isActive
@@ -292,7 +349,10 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                             staf.namaKaryawan.isNotEmpty
                                 ? staf.namaKaryawan[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontFamily: 'Georgia',
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         title: Row(
@@ -302,6 +362,7 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                                 staf.namaKaryawan,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
+                                  fontFamily: 'Georgia',
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
                                   color: warnaForestGreen,
@@ -315,10 +376,11 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'PIN: ••••  |  ID: #${staf.id}',
+                            'PIN: ••••  •  ID: #${staf.id}',
                             style: TextStyle(
-                              color: warnaForestGreen.withValues(alpha: 0.65),
-                              fontSize: 12,
+                              color: warnaForestGreen.withValues(alpha: 0.68),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -326,48 +388,74 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             // Tombol Set Kasir Aktif
-                            IconButton(
-                              icon: Icon(
-                                isActive
-                                    ? Icons.star_rounded
-                                    : Icons.star_border_rounded,
+                            Container(
+                              decoration: BoxDecoration(
                                 color: isActive
-                                    ? warnaAccentOrange
-                                    : Colors.grey,
+                                    ? warnaSoftOrange
+                                    : warnaCreamBg.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(9),
                               ),
-                              tooltip: isActive
-                                  ? 'Kasir Aktif'
-                                  : 'Set sebagai Kasir Aktif',
-                              onPressed: () => _setKasirAktif(staf),
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  isActive
+                                      ? Icons.star_rounded
+                                      : Icons.star_border_rounded,
+                                  size: 20,
+                                  color: isActive
+                                      ? warnaAccentOrange
+                                      : Colors.grey.shade600,
+                                ),
+                                tooltip: isActive
+                                    ? 'Kasir Aktif'
+                                    : 'Set sebagai Kasir Aktif',
+                                onPressed: () => _setKasirAktif(staf),
+                              ),
                             ),
+                            const SizedBox(width: 6),
                             // Tombol Edit Staf
-                            IconButton(
-                              icon: const Icon(
-                                Icons.edit_outlined,
-                                size: 20,
-                                color: warnaForestGreen,
+                            Container(
+                              decoration: BoxDecoration(
+                                color: warnaSoftSage.withValues(alpha: 0.65),
+                                borderRadius: BorderRadius.circular(9),
                               ),
-                              tooltip: 'Edit Data',
-                              onPressed: () async {
-                                final refresh = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        FormKaryawanPage(karyawan: staf),
-                                  ),
-                                );
-                                if (refresh == true) _muatData();
-                              },
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  size: 19,
+                                  color: warnaForestGreen,
+                                ),
+                                tooltip: 'Edit Data',
+                                onPressed: () async {
+                                  final refresh = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          FormKaryawanPage(karyawan: staf),
+                                    ),
+                                  );
+                                  if (refresh == true) _muatData();
+                                },
+                              ),
                             ),
+                            const SizedBox(width: 6),
                             // Tombol Hapus Staf
-                            IconButton(
-                              icon: Icon(
-                                Icons.delete_outline,
-                                size: 20,
-                                color: Colors.red.shade700,
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(9),
                               ),
-                              tooltip: 'Hapus Staf',
-                              onPressed: () => _konfirmasiHapusKaryawan(staf),
+                              child: IconButton(
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 19,
+                                  color: Colors.red.shade700,
+                                ),
+                                tooltip: 'Hapus Staf',
+                                onPressed: () => _konfirmasiHapusKaryawan(staf),
+                              ),
                             ),
                           ],
                         ),
@@ -390,6 +478,7 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
         },
         backgroundColor: warnaAccentOrange,
         foregroundColor: Colors.white,
+        elevation: 3,
         icon: const Icon(Icons.person_add),
         label: const Text(
           'Tambah Karyawan',

@@ -55,6 +55,12 @@ class _StokPageState extends State<StokPage> {
     ).format(nominal);
   }
 
+  int get _jumlahMenipis =>
+      _daftarProduk.where((p) => p.statusStok == StatusStok.menipis).length;
+
+  int get _jumlahHabis =>
+      _daftarProduk.where((p) => p.statusStok == StatusStok.habis).length;
+
   Future<void> _ambilFotoProduk({
     required ImageSource sumber,
     required TextEditingController gambarController,
@@ -153,8 +159,10 @@ class _StokPageState extends State<StokPage> {
                           Text(
                             isEdit ? 'Edit Produk' : 'Tambah Produk Baru',
                             style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'Palatino',
+                              fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
                               color: warnaForestGreen,
                             ),
                           ),
@@ -169,7 +177,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 10),
 
-                      // Preview Foto Produk + Tombol Kamera & Galeri (Minggu 15)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
@@ -307,7 +314,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Nama Produk
                       TextFormField(
                         controller: namaController,
                         decoration: InputDecoration(
@@ -325,7 +331,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Kategori & Satuan
                       Row(
                         children: [
                           Expanded(
@@ -385,7 +390,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Harga & Stok
                       Row(
                         children: [
                           Expanded(
@@ -437,7 +441,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Diskon (%) & Path Gambar Manual Opsional
                       Row(
                         children: [
                           SizedBox(
@@ -478,7 +481,6 @@ class _StokPageState extends State<StokPage> {
                       ),
                       const SizedBox(height: 18),
 
-                      // Tombol Simpan
                       SizedBox(
                         width: double.infinity,
                         height: 48,
@@ -557,9 +559,11 @@ class _StokPageState extends State<StokPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: warnaCardSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Hapus Produk?',
           style: TextStyle(
+            fontFamily: 'Georgia',
             color: warnaForestGreen,
             fontWeight: FontWeight.bold,
           ),
@@ -595,6 +599,66 @@ class _StokPageState extends State<StokPage> {
     }
   }
 
+  Widget _buildRingkasanChip({
+    required IconData icon,
+    required String label,
+    required String nilai,
+    required Color warna,
+    required Color latar,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: warnaCardSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: warna.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: latar,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 15, color: warna),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: warnaForestGreen.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  Text(
+                    nilai,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Georgia',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: warna,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -603,13 +667,38 @@ class _StokPageState extends State<StokPage> {
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
         elevation: 0,
-        title: const Text(
-          'Manajemen Stok (SQLite)',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.inventory_2_outlined,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Manajemen Stok',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 18.5,
+                letterSpacing: 0.5,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -622,6 +711,7 @@ class _StokPageState extends State<StokPage> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: warnaAccentOrange,
         foregroundColor: Colors.white,
+        elevation: 3,
         onPressed: () => _bukaFormProduk(),
         icon: const Icon(Icons.add_rounded),
         label: const Text(
@@ -634,127 +724,241 @@ class _StokPageState extends State<StokPage> {
               child: CircularProgressIndicator(color: warnaForestGreen),
             )
           : _daftarProduk.isEmpty
-          ? const Center(
-              child: Text(
-                'Belum ada data produk di database.',
-                style: TextStyle(color: warnaForestGreen),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 88),
-              itemCount: _daftarProduk.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final produk = _daftarProduk[index];
-                final isHabis = produk.statusStok == StatusStok.habis;
-                final isMenipis = produk.statusStok == StatusStok.menipis;
-
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: warnaCardSurface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: warnaForestGreen.withValues(alpha: 0.15),
-                    ),
+              ? const Center(
+                  child: Text(
+                    'Belum ada data produk di database.',
+                    style: TextStyle(color: warnaForestGreen),
                   ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(
-                              color: warnaForestGreen.withValues(alpha: 0.1),
-                            ),
+                )
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                      child: Row(
+                        children: [
+                          _buildRingkasanChip(
+                            icon: Icons.layers_outlined,
+                            label: 'Total Produk',
+                            nilai: '${_daftarProduk.length} Item',
+                            warna: warnaForestGreen,
+                            latar: warnaSoftSage,
                           ),
-                          child:
-                              (produk.gambar != null &&
-                                  produk.gambar!.trim().isNotEmpty)
-                              ? ThermalReceiptHelper.buildProductImage(
-                                  produk.gambar,
-                                  width: 52,
-                                  height: 52,
-                                  fit: BoxFit.cover,
-                                )
-                              : Icon(produk.ikon, color: warnaForestGreen),
-                        ),
+                          const SizedBox(width: 8),
+                          _buildRingkasanChip(
+                            icon: Icons.warning_amber_rounded,
+                            label: 'Menipis',
+                            nilai: '$_jumlahMenipis Item',
+                            warna: warnaAccentOrange,
+                            latar: warnaSoftOrange,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildRingkasanChip(
+                            icon: Icons.remove_circle_outline,
+                            label: 'Habis',
+                            nilai: '$_jumlahHabis Item',
+                            warna: Colors.red.shade700,
+                            latar: Colors.red.shade50,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              produk.nama,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14.5,
-                                color: warnaForestGreen,
+                    ),
+                    Expanded(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 104),
+                        itemCount: _daftarProduk.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final produk = _daftarProduk[index];
+                          final isHabis = produk.statusStok == StatusStok.habis;
+                          final isMenipis =
+                              produk.statusStok == StatusStok.menipis;
+
+                          return Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: warnaCardSurface,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isMenipis
+                                    ? warnaAccentOrange.withValues(alpha: 0.45)
+                                    : warnaForestGreen.withValues(alpha: 0.15),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '${_formatRupiah(produk.hargaAkhir)}/${produk.satuan}  •  ${produk.kategori}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: warnaForestGreen.withValues(alpha: 0.75),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isHabis
-                                    ? Colors.red.shade100
-                                    : isMenipis
-                                    ? warnaSoftOrange
-                                    : warnaSoftSage,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                produk.labelStok,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: isHabis
-                                      ? Colors.red.shade900
-                                      : isMenipis
-                                      ? warnaAccentOrange
-                                      : warnaForestGreen,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: warnaForestGreen.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(11),
+                                  child: Container(
+                                    width: 56,
+                                    height: 56,
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(
+                                        color: warnaForestGreen.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                      ),
+                                    ),
+                                    child: (produk.gambar != null &&
+                                            produk.gambar!.trim().isNotEmpty)
+                                        ? ThermalReceiptHelper
+                                            .buildProductImage(
+                                            produk.gambar,
+                                            width: 48,
+                                            height: 48,
+                                            fit: BoxFit.contain,
+                                          )
+                                        : Icon(
+                                            produk.ikon,
+                                            color: warnaForestGreen,
+                                            size: 26,
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              produk.nama,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontFamily: 'Georgia',
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14.5,
+                                                color: warnaForestGreen,
+                                              ),
+                                            ),
+                                          ),
+                                          if (produk.diskonPersen > 0) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: warnaAccentOrange,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                '-${produk.diskonPersen}%',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '${_formatRupiah(produk.hargaAkhir)}/${produk.satuan}  •  ${produk.kategori}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: warnaForestGreen.withValues(
+                                            alpha: 0.78,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isHabis
+                                              ? Colors.red.shade100
+                                              : isMenipis
+                                                  ? warnaSoftOrange
+                                                  : warnaSoftSage,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          produk.labelStok,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: isHabis
+                                                ? Colors.red.shade900
+                                                : isMenipis
+                                                    ? warnaAccentOrange
+                                                    : warnaForestGreen,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color:
+                                        warnaSoftSage.withValues(alpha: 0.65),
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: IconButton(
+                                    tooltip: 'Edit Produk',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(
+                                      Icons.edit_rounded,
+                                      size: 19,
+                                      color: warnaForestGreen,
+                                    ),
+                                    onPressed: () =>
+                                        _bukaFormProduk(produkEdit: produk),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.shade50,
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: IconButton(
+                                    tooltip: 'Hapus Produk',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 19,
+                                      color: Colors.red.shade700,
+                                    ),
+                                    onPressed: () => _konfirmasiHapus(produk),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                      IconButton(
-                        tooltip: 'Edit Produk',
-                        icon: const Icon(
-                          Icons.edit_rounded,
-                          color: warnaForestGreen,
-                        ),
-                        onPressed: () => _bukaFormProduk(produkEdit: produk),
-                      ),
-                      IconButton(
-                        tooltip: 'Hapus Produk',
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          color: Colors.red.shade700,
-                        ),
-                        onPressed: () => _konfirmasiHapus(produk),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    ),
+                  ],
+                ),
     );
   }
 }

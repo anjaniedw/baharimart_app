@@ -58,6 +58,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                 child: Text(
                   trx.nomorFaktur,
                   style: const TextStyle(
+                    fontFamily: 'Georgia',
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: warnaForestGreen,
@@ -194,7 +195,6 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Tutup'),
             ),
-            // [BARU MINGGU 15]: Tombol Cetak / Kirim Struk Thermal 58mm dari Riwayat Faktur
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: warnaForestGreen,
@@ -231,12 +231,38 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
     return Scaffold(
       backgroundColor: warnaCreamBg,
       appBar: AppBar(
-        title: const Text(
-          'Riwayat Penjualan & Analitik',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.receipt_long_outlined,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Riwayat & Laporan',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 19,
+                letterSpacing: 0.5,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
@@ -249,7 +275,6 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
           ),
         ),
         actions: [
-          // [BARU MINGGU 15]: Tombol Ekspor Laporan Rekap Penjualan CSV
           IconButton(
             icon: const Icon(Icons.table_view, color: warnaForestGreen),
             tooltip: 'Ekspor Rekap CSV',
@@ -273,7 +298,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
         onRefresh: () async => muatDataRiwayat(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -336,6 +361,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                           Text(
                             _currency.format(omzet),
                             style: const TextStyle(
+                              fontFamily: 'Georgia',
                               color: warnaCreamBg,
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
@@ -357,6 +383,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                                         fontSize: 11,
                                       ),
                                     ),
+                                    const SizedBox(height: 2),
                                     Text(
                                       '$totalTrx Faktur',
                                       style: const TextStyle(
@@ -381,6 +408,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                                         fontSize: 11,
                                       ),
                                     ),
+                                    const SizedBox(height: 2),
                                     Text(
                                       '$totalItem Item',
                                       style: const TextStyle(
@@ -402,14 +430,15 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               ),
               const SizedBox(height: 20),
 
-              // 2. [BARU MINGGU 15]: ANALITIK TOP PRODUK TERLARIS (GROUP BY SQLITE)
+              // 2. ANALITIK TOP PRODUK TERLARIS
               const Row(
                 children: [
                   Icon(Icons.trending_up, color: warnaForestGreen, size: 20),
                   SizedBox(width: 6),
                   Text(
-                    'Analitik Top Produk Terlaris',
+                    'Produk Terlaris',
                     style: TextStyle(
+                      fontFamily: 'Georgia',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: warnaForestGreen,
@@ -435,7 +464,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Text(
-                          'Belum ada data analitik produk terjual.',
+                          'Belum ada data produk terjual.',
                           style: TextStyle(
                             fontSize: 12,
                             color: warnaForestGreen.withValues(alpha: 0.7),
@@ -515,6 +544,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                                 Text(
                                   _currency.format(totalOmzet),
                                   style: const TextStyle(
+                                    fontFamily: 'Georgia',
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
                                     color: warnaForestGreen,
@@ -535,6 +565,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               const Text(
                 'Daftar Faktur Transaksi',
                 style: TextStyle(
+                  fontFamily: 'Georgia',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: warnaForestGreen,
@@ -683,6 +714,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                               Text(
                                 _currency.format(trx.totalBelanja),
                                 style: const TextStyle(
+                                  fontFamily: 'Georgia',
                                   fontWeight: FontWeight.bold,
                                   color: warnaForestGreen,
                                   fontSize: 13,

@@ -80,15 +80,45 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isCashierSet =
+        _activeCashierName.trim().isNotEmpty &&
+        _activeCashierName != 'Belum Ditentukan';
+
     return Scaffold(
       backgroundColor: warnaCreamBg,
       appBar: AppBar(
-        title: const Text(
-          'Profil & Pengaturan Toko',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.storefront_outlined,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Profil & Pengaturan Toko',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 18.5,
+                letterSpacing: 0.5,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
@@ -102,39 +132,42 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // KARTU RINGKASAN KASIR BERTUGAS + TOMBOL KELOLA KARYAWAN
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
                 color: warnaCardSurface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: warnaForestGreen.withValues(alpha: 0.18),
+                  color: isCashierSet
+                      ? warnaForestGreen.withValues(alpha: 0.18)
+                      : warnaAccentOrange.withValues(alpha: 0.5),
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: warnaForestGreen.withValues(alpha: 0.06),
-                    blurRadius: 6,
+                    blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 24,
-                    backgroundColor: warnaForestGreen,
+                  CircleAvatar(
+                    radius: 23,
+                    backgroundColor:
+                        isCashierSet ? warnaForestGreen : warnaSoftOrange,
                     child: Icon(
                       Icons.storefront,
-                      color: warnaCreamBg,
-                      size: 26,
+                      color: isCashierSet ? warnaCreamBg : warnaAccentOrange,
+                      size: 24,
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,17 +176,21 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                           'KASIR AKTIF SHIFT INI',
                           style: TextStyle(
                             color: warnaForestGreen.withValues(alpha: 0.65),
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.bold,
+                            letterSpacing: 0.4,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Text(
                           _activeCashierName,
-                          style: const TextStyle(
+                          style: TextStyle(
+                            fontFamily: 'Georgia',
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: warnaForestGreen,
+                            fontSize: 15.5,
+                            color: isCashierSet
+                                ? warnaForestGreen
+                                : warnaAccentOrange,
                           ),
                         ),
                       ],
@@ -162,7 +199,11 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: warnaForestGreen,
+                      backgroundColor: warnaCreamBg.withValues(alpha: 0.5),
                       side: const BorderSide(color: warnaForestGreen),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     onPressed: () async {
                       await Navigator.push(
@@ -174,14 +215,17 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                       _muatProfilToko();
                     },
                     icon: const Icon(Icons.people_outline, size: 16),
-                    label: const Text('Kelola'),
+                    label: const Text(
+                      'Kelola',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
 
-            // MENU MANAJEMEN DATA PELANGGAN & LOKASI GPS (MODUL M13 + TANTANGAN 3)
+            // MENU MANAJEMEN DATA PELANGGAN & LOKASI GPS
             Container(
               decoration: BoxDecoration(
                 color: warnaCardSurface,
@@ -192,12 +236,16 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 boxShadow: [
                   BoxShadow(
                     color: warnaForestGreen.withValues(alpha: 0.06),
-                    blurRadius: 6,
+                    blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
                 leading: const CircleAvatar(
                   radius: 20,
                   backgroundColor: warnaAccentOrange,
@@ -206,6 +254,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 title: const Text(
                   'Data Pelanggan & Lokasi GPS',
                   style: TextStyle(
+                    fontFamily: 'Georgia',
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: warnaForestGreen,
@@ -216,7 +265,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: warnaForestGreen.withValues(alpha: 0.7),
+                    color: warnaForestGreen.withValues(alpha: 0.72),
                   ),
                 ),
                 trailing: const Icon(
@@ -234,12 +283,13 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 },
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
 
             // FORM IDENTITAS USAHA (SHAREDPREFERENCES)
             const Text(
               'IDENTITAS USAHA & STRUK KASIR',
               style: TextStyle(
+                fontFamily: 'Georgia',
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
                 color: warnaForestGreen,
@@ -256,6 +306,19 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 prefixIcon: const Icon(Icons.store, color: warnaForestGreen),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
+                  ),
                 ),
                 filled: true,
                 fillColor: warnaCardSurface,
@@ -276,6 +339,19 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
+                  ),
+                ),
                 filled: true,
                 fillColor: warnaCardSurface,
               ),
@@ -294,6 +370,19 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
+                  ),
                 ),
                 filled: true,
                 fillColor: warnaCardSurface,
@@ -314,6 +403,19 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
+                  ),
                 ),
                 filled: true,
                 fillColor: warnaCardSurface,
@@ -356,45 +458,94 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
 
             // KARTU FILOSOFI BRAND BAHARI MART
             Container(
-              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: warnaSoftSage,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: warnaForestGreen.withValues(alpha: 0.2),
+                gradient: const LinearGradient(
+                  colors: [
+                    warnaSoftSage,
+                    warnaCardSurface,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: warnaForestGreen.withValues(alpha: 0.07),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.auto_awesome_rounded,
-                        size: 18,
-                        color: warnaForestGreen,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: warnaForestGreen,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 17,
+                            color: warnaCreamBg,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Text(
+                          'Filosofi BAHARI MART',
+                          style: TextStyle(
+                            fontFamily: 'Georgia',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: warnaForestGreen,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        color: warnaCreamBg.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: const Border(
+                          left: BorderSide(
+                            color: warnaAccentOrange,
+                            width: 3.5,
+                          ),
+                        ),
                       ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Filosofi BAHARI MART',
+                      child: const Text(
+                        '"Kebutuhan Lengkap, Belanja Praktis."',
                         style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
+                          fontFamily: 'Georgia',
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
                           color: warnaForestGreen,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'BAHARI MART memadukan kedekatan nilai toko tradisional dengan kemudahan berbelanja secara modern. Tagline: "Kebutuhan Lengkap, Belanja Praktis."',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.5,
-                      color: warnaForestGreen.withValues(alpha: 0.85),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(
+                      'BAHARI MART memadukan kehangatan dan kedekatan toko sembako sehari-hari dengan pencatatan serta alur belanja yang cepat, rapi, dan modern.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: warnaForestGreen.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

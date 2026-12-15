@@ -194,12 +194,38 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
     return Scaffold(
       backgroundColor: warnaCreamBg,
       appBar: AppBar(
-        title: const Text(
-          'Transaksi Kasir POS',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.point_of_sale_rounded,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Transaksi Kasir',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 19,
+                letterSpacing: 0.6,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
@@ -213,41 +239,54 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
         ),
         actions: [
           if (_cart.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined, color: Colors.red),
-              tooltip: 'Kosongkan Keranjang',
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    backgroundColor: warnaCardSurface,
-                    title: const Text(
-                      'Kosongkan Keranjang?',
-                      style: TextStyle(color: warnaForestGreen),
-                    ),
-                    content: const Text(
-                      'Seluruh barang belanjaan di keranjang akan dihapus.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Batal'),
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.delete_sweep_outlined,
+                  color: Colors.red,
+                ),
+                tooltip: 'Kosongkan Keranjang',
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: warnaCardSurface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
+                      title: const Text(
+                        'Kosongkan Keranjang?',
+                        style: TextStyle(
+                          fontFamily: 'Georgia',
+                          fontWeight: FontWeight.bold,
+                          color: warnaForestGreen,
                         ),
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          _resetCart();
-                        },
-                        child: const Text('Kosongkan'),
                       ),
-                    ],
-                  ),
-                );
-              },
+                      content: const Text(
+                        'Seluruh barang belanjaan di keranjang akan dihapus.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: const Text('Batal'),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            _resetCart();
+                          },
+                          child: const Text('Kosongkan'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
         ],
       ),
@@ -255,119 +294,190 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
         children: [
           // 1. BILAH INFO SESI KASIR BERTUGAS & PILIHAN MEMBER PELANGGAN
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: warnaCardSurface,
-              border: Border(
-                bottom: BorderSide(
-                  color: warnaForestGreen.withValues(alpha: 0.12),
-                ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: warnaForestGreen.withValues(alpha: 0.16),
               ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 16,
-                        backgroundColor: warnaSoftSage,
-                        child: Icon(
-                          Icons.badge_outlined,
-                          size: 18,
-                          color: warnaForestGreen,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Kasir Bertugas:',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: warnaForestGreen.withValues(alpha: 0.65),
-                              ),
-                            ),
-                            Text(
-                              _activeCashierName,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: warnaForestGreen,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: warnaForestGreen.withValues(alpha: 0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(
-                        color: warnaForestGreen.withValues(alpha: 0.25),
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<Pelanggan?>(
-                        value: _pelangganTerpilih,
-                        isExpanded: true,
-                        hint: const Text(
-                          'Pelanggan Umum',
-                          style: TextStyle(fontSize: 11.5),
-                        ),
-                        items: [
-                          const DropdownMenuItem<Pelanggan?>(
-                            value: null,
-                            child: Text(
-                              'Pelanggan Umum',
-                              style: TextStyle(fontSize: 11.5),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 17,
+                            backgroundColor: warnaSoftSage,
+                            child: Icon(
+                              Icons.badge_outlined,
+                              size: 18,
+                              color: warnaForestGreen,
                             ),
                           ),
-                          ..._daftarPelanggan.map(
-                            (p) => DropdownMenuItem<Pelanggan?>(
-                              value: p,
-                              child: Text(
-                                '${p.namaPelanggan} (${p.kodePelanggan})',
-                                style: const TextStyle(fontSize: 11.5),
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Kasir Bertugas',
+                                  style: TextStyle(
+                                    fontFamily: 'Georgia',
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 10,
+                                    color:
+                                        warnaForestGreen.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                                Text(
+                                  _activeCashierName,
+                                  style: const TextStyle(
+                                    fontFamily: 'Georgia',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: warnaForestGreen,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                        onChanged: (val) {
-                          setState(() => _pelangganTerpilih = val);
-                        },
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: warnaCreamBg.withValues(alpha: 0.55),
+                          border: Border.all(
+                            color: _pelangganTerpilih != null
+                                ? warnaAccentOrange.withValues(alpha: 0.55)
+                                : warnaForestGreen.withValues(alpha: 0.22),
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<Pelanggan?>(
+                            value: _pelangganTerpilih,
+                            isExpanded: true,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: warnaForestGreen,
+                            ),
+                            hint: const Text(
+                              'Pelanggan Umum',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: warnaForestGreen,
+                              ),
+                            ),
+                            items: [
+                              const DropdownMenuItem<Pelanggan?>(
+                                value: null,
+                                child: Text(
+                                  'Pelanggan Umum',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: warnaForestGreen,
+                                  ),
+                                ),
+                              ),
+                              ..._daftarPelanggan.map(
+                                (p) => DropdownMenuItem<Pelanggan?>(
+                                  value: p,
+                                  child: Text(
+                                    '${p.namaPelanggan} (${p.kodePelanggan})',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: warnaForestGreen,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              setState(() => _pelangganTerpilih = val);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+                if (_pelangganTerpilih != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: warnaSoftOrange.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.verified_user_rounded,
+                          size: 14,
+                          color: warnaAccentOrange,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Member aktif: ${_pelangganTerpilih!.namaPelanggan} • Kode ${_pelangganTerpilih!.kodePelanggan}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: warnaForestGreen,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
 
           // 2. KOTAK PENCARIAN PRODUK
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Cari beras, minyak, gula, bumbu...',
+                hintText: 'Cari produk',
                 hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: warnaForestGreen.withValues(alpha: 0.5),
+                  fontFamily: 'Georgia',
+                  fontStyle: FontStyle.italic,
+                  fontSize: 12.5,
+                  color: warnaForestGreen.withValues(alpha: 0.52),
                 ),
                 prefixIcon: const Icon(
-                  Icons.search,
+                  Icons.search_rounded,
                   size: 20,
                   color: warnaForestGreen,
                 ),
@@ -387,15 +497,22 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                 filled: true,
                 fillColor: warnaCardSurface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
                     color: warnaForestGreen.withValues(alpha: 0.2),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
                     color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
                   ),
                 ),
               ),
@@ -434,7 +551,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                       color: isSelected ? warnaCreamBg : warnaForestGreen,
                       fontSize: 11.5,
                       fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
+                          isSelected ? FontWeight.bold : FontWeight.w600,
                     ),
                     onSelected: (selected) {
                       if (selected) {
@@ -488,189 +605,22 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                     }
 
                     return GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 100),
+                      padding: const EdgeInsets.fromLTRB(14, 2, 14, 108),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: cols,
-                        mainAxisExtent: 192,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
+                        mainAxisExtent: 186,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
                       ),
                       itemCount: produkList.length,
                       itemBuilder: (context, index) {
                         final p = produkList[index];
                         final inCartQty = _cart[p.id]?.kuantiti ?? 0;
-                        final isOutOfStock = p.stok <= 0;
-                        final isLowStock = p.stok > 0 && p.stok < 5;
-
-                        return Card(
-                          elevation: 1.5,
-                          color: isOutOfStock
-                              ? Colors.grey.shade100
-                              : warnaCardSurface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: inCartQty > 0
-                                  ? warnaAccentOrange
-                                  : isLowStock
-                                      ? warnaAccentOrange.withValues(alpha: 0.6)
-                                      : warnaForestGreen.withValues(alpha: 0.15),
-                              width: (inCartQty > 0 || isLowStock) ? 1.6 : 1.0,
-                            ),
-                          ),
-                          child: InkWell(
-                            onTap: isOutOfStock ? null : () => tambahKeCart(p),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: warnaSoftSage,
-                                          borderRadius:
-                                              BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          p.kategori,
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            color: warnaForestGreen,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      if (inCartQty > 0)
-                                        CircleAvatar(
-                                          radius: 11,
-                                          backgroundColor: warnaAccentOrange,
-                                          child: Text(
-                                            '$inCartQty',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    p.nama,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      color: warnaForestGreen,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  // LIVE TWEAK 2: Badge Peringatan Stok Menipis (< 5)
-                                  if (isLowStock) ...[
-                                    const SizedBox(height: 4),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: warnaSoftOrange,
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: warnaAccentOrange,
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 11,
-                                            color: warnaAccentOrange,
-                                          ),
-                                          const SizedBox(width: 3),
-                                          Text(
-                                            'Stok Menipis (Sisa ${p.stok})',
-                                            style: const TextStyle(
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: warnaAccentOrange,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                  const Spacer(),
-                                  if (p.diskonPersen > 0)
-                                    Text(
-                                      _currency.format(p.harga),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: Colors.grey.shade600,
-                                        decoration: TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                  Text(
-                                    '${_currency.format(p.hargaAkhir)}/${p.satuan}',
-                                    style: const TextStyle(
-                                      color: warnaForestGreen,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        isOutOfStock
-                                            ? Icons.cancel_outlined
-                                            : isLowStock
-                                                ? Icons.warning_amber_rounded
-                                                : Icons.inventory_2_outlined,
-                                        size: 12,
-                                        color: isOutOfStock
-                                            ? Colors.red
-                                            : isLowStock
-                                                ? warnaAccentOrange
-                                                : warnaForestGreen,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        isOutOfStock
-                                            ? 'Stok Habis'
-                                            : 'Stok: ${p.stok} ${p.satuan}',
-                                        style: TextStyle(
-                                          fontSize: 10.5,
-                                          color: isOutOfStock
-                                              ? Colors.red
-                                              : isLowStock
-                                                  ? warnaAccentOrange
-                                                  : warnaForestGreen
-                                                      .withValues(alpha: 0.75),
-                                          fontWeight:
-                                              (isOutOfStock || isLowStock)
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                        return _KartuProdukKasirEstetik(
+                          produk: p,
+                          inCartQty: inCartQty,
+                          currency: _currency,
+                          onTap: () => tambahKeCart(p),
                         );
                       },
                     );
@@ -689,6 +639,9 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: warnaCardSurface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(18),
+                ),
                 border: Border(
                   top: BorderSide(
                     color: warnaForestGreen.withValues(alpha: 0.2),
@@ -696,14 +649,27 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: warnaForestGreen.withValues(alpha: 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, -3),
+                    color: warnaForestGreen.withValues(alpha: 0.14),
+                    blurRadius: 12,
+                    offset: const Offset(0, -4),
                   ),
                 ],
               ),
               child: Row(
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: warnaSoftSage,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: warnaForestGreen,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -713,14 +679,16 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                           '$_totalItemCart item dipilih',
                           style: TextStyle(
                             fontSize: 11,
-                            color: warnaForestGreen.withValues(alpha: 0.7),
+                            fontWeight: FontWeight.w600,
+                            color: warnaForestGreen.withValues(alpha: 0.72),
                           ),
                         ),
                         Text(
                           _currency.format(_totalBelanjaCart),
                           style: const TextStyle(
+                            fontFamily: 'Georgia',
                             fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
                             color: warnaForestGreen,
                           ),
                         ),
@@ -731,15 +699,16 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: warnaAccentOrange,
                       foregroundColor: Colors.white,
+                      elevation: 2,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
+                        horizontal: 16,
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    icon: const Icon(Icons.shopping_cart_checkout, size: 20),
+                    icon: const Icon(Icons.shopping_cart_checkout, size: 19),
                     label: const Text(
                       'Keranjang & Bayar',
                       style: TextStyle(fontWeight: FontWeight.bold),
@@ -791,6 +760,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                             Text(
                               'Keranjang Belanja ($_totalItemCart Item)',
                               style: const TextStyle(
+                                fontFamily: 'Georgia',
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: warnaForestGreen,
@@ -923,6 +893,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                         Text(
                           _currency.format(_totalBelanjaCart),
                           style: const TextStyle(
+                            fontFamily: 'Georgia',
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: warnaForestGreen,
@@ -939,7 +910,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                           backgroundColor: warnaForestGreen,
                           foregroundColor: warnaCreamBg,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         onPressed: () {
@@ -988,6 +959,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
               title: const Text(
                 'Pembayaran Transaksi',
                 style: TextStyle(
+                  fontFamily: 'Georgia',
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: warnaForestGreen,
@@ -1003,7 +975,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: warnaSoftSage,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1018,6 +990,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                           Text(
                             _currency.format(_totalBelanjaCart),
                             style: const TextStyle(
+                              fontFamily: 'Georgia',
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: warnaForestGreen,
@@ -1082,7 +1055,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       onChanged: (val) {
@@ -1095,6 +1068,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
+                      runSpacing: 4,
                       children: [
                         ActionChip(
                           label: const Text(
@@ -1109,7 +1083,7 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
                             });
                           },
                         ),
-                        ...[50000, 100000, 150000, 200000]
+                        ...[10000, 20000, 50000, 100000]
                             .where((n) => n >= _totalBelanjaCart)
                             .map((nom) {
                           return ActionChip(
@@ -1347,5 +1321,298 @@ class TransaksiPosPageState extends State<TransaksiPosPage> {
         );
       }
     }
+  }
+}
+
+class _KartuProdukKasirEstetik extends StatefulWidget {
+  final Produk produk;
+  final int inCartQty;
+  final NumberFormat currency;
+  final VoidCallback onTap;
+
+  const _KartuProdukKasirEstetik({
+    required this.produk,
+    required this.inCartQty,
+    required this.currency,
+    required this.onTap,
+  });
+
+  @override
+  State<_KartuProdukKasirEstetik> createState() =>
+      _KartuProdukKasirEstetikState();
+}
+
+class _KartuProdukKasirEstetikState extends State<_KartuProdukKasirEstetik> {
+  bool _isHovered = false;
+  bool _isPressed = false;
+
+  bool get _aktif => _isHovered || _isPressed || widget.inCartQty > 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.produk;
+    final isOutOfStock = p.stok <= 0;
+    final isLowStock = p.stok > 0 && p.stok < 5;
+
+    return MouseRegion(
+      cursor: isOutOfStock ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() {
+        _isHovered = false;
+        _isPressed = false;
+      }),
+      child: GestureDetector(
+        onTapDown: (_) {
+          if (!isOutOfStock) setState(() => _isPressed = true);
+        },
+        onTapUp: (_) => setState(() => _isPressed = false),
+        onTapCancel: () => setState(() => _isPressed = false),
+        onTap: isOutOfStock ? null : widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          decoration: BoxDecoration(
+            color: isOutOfStock ? Colors.grey.shade100 : warnaCardSurface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isOutOfStock
+                  ? Colors.grey.shade300
+                  : _aktif
+                      ? warnaAccentOrange
+                      : warnaForestGreen.withValues(alpha: 0.16),
+              width: _aktif && !isOutOfStock ? 1.8 : 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: warnaForestGreen.withValues(
+                  alpha: _isHovered && !isOutOfStock ? 0.14 : 0.05,
+                ),
+                blurRadius: _isHovered && !isOutOfStock ? 12 : 5,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Baris atas: Kategori + Badge jumlah di keranjang
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: warnaSoftSage,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        p.kategori,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: warnaForestGreen,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    if (widget.inCartQty > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: warnaAccentOrange,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${widget.inCartQty}x',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+
+                // Nama produk & ikon estetik
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6.5),
+                      decoration: BoxDecoration(
+                        color: warnaCreamBg,
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(
+                          color: warnaForestGreen.withValues(alpha: 0.12),
+                        ),
+                      ),
+                      child: Icon(
+                        p.ikon,
+                        size: 17,
+                        color: isOutOfStock ? Colors.grey : warnaForestGreen,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        p.nama,
+                        style: TextStyle(
+                          fontFamily: 'Georgia',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                          color: isOutOfStock
+                              ? Colors.grey.shade600
+                              : warnaForestGreen,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+
+                if (isLowStock && !isOutOfStock) ...[
+                  const SizedBox(height: 5),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6.5,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: warnaSoftOrange,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: warnaAccentOrange.withValues(alpha: 0.7),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 11,
+                          color: warnaAccentOrange,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          'Menipis (Sisa ${p.stok})',
+                          style: const TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: warnaAccentOrange,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const Spacer(),
+
+                if (p.diskonPersen > 0)
+                  Text(
+                    widget.currency.format(p.harga),
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      color: Colors.grey.shade600,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${widget.currency.format(p.hargaAkhir)}/${p.satuan}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Georgia',
+                              color: warnaForestGreen,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(
+                                isOutOfStock
+                                    ? Icons.cancel_outlined
+                                    : isLowStock
+                                        ? Icons.warning_amber_rounded
+                                        : Icons.inventory_2_outlined,
+                                size: 11.5,
+                                color: isOutOfStock
+                                    ? Colors.red
+                                    : isLowStock
+                                        ? warnaAccentOrange
+                                        : warnaForestGreen,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  isOutOfStock
+                                      ? 'Stok Habis'
+                                      : 'Stok: ${p.stok} ${p.satuan}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: isOutOfStock
+                                        ? Colors.red
+                                        : isLowStock
+                                            ? warnaAccentOrange
+                                            : warnaForestGreen
+                                                .withValues(alpha: 0.75),
+                                    fontWeight: (isOutOfStock || isLowStock)
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: isOutOfStock
+                            ? Colors.grey.shade300
+                            : warnaAccentOrange,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: 16,
+                        color:
+                            isOutOfStock ? Colors.grey.shade500 : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

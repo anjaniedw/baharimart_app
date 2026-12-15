@@ -88,13 +88,18 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: warnaCardSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.red),
             SizedBox(width: 8),
             Text(
               'Hapus Pelanggan?',
-              style: TextStyle(color: warnaForestGreen),
+              style: TextStyle(
+                fontFamily: 'Georgia',
+                fontWeight: FontWeight.bold,
+                color: warnaForestGreen,
+              ),
             ),
           ],
         ),
@@ -138,12 +143,38 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
     return Scaffold(
       backgroundColor: warnaCreamBg,
       appBar: AppBar(
-        title: const Text(
-          'Kelola Pelanggan & CRM',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: warnaForestGreen,
-          ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: warnaSoftSage,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: warnaForestGreen.withValues(alpha: 0.22),
+                ),
+              ),
+              child: const Icon(
+                Icons.groups_outlined,
+                size: 20,
+                color: warnaForestGreen,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Kelola Pelanggan & CRM',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Palatino',
+                fontFamilyFallback: ['Georgia', 'Times New Roman'],
+                fontWeight: FontWeight.w900,
+                fontSize: 18.5,
+                letterSpacing: 0.5,
+                color: warnaForestGreen,
+              ),
+            ),
+          ],
         ),
         backgroundColor: warnaHeaderBeige,
         foregroundColor: warnaForestGreen,
@@ -160,7 +191,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
         children: [
           // 1. Bilah Pencarian Realtime
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             color: warnaCreamBg,
             child: TextField(
               controller: _searchController,
@@ -178,7 +209,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                       )
                     : null,
                 contentPadding: const EdgeInsets.symmetric(
-                  vertical: 0,
+                  vertical: 12,
                   horizontal: 16,
                 ),
                 filled: true,
@@ -193,6 +224,13 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
                     color: warnaForestGreen.withValues(alpha: 0.2),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: warnaAccentOrange,
+                    width: 1.5,
                   ),
                 ),
               ),
@@ -219,6 +257,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                             const Text(
                               'Belum ada data pelanggan.',
                               style: TextStyle(
+                                fontFamily: 'Georgia',
                                 fontSize: 16,
                                 color: warnaForestGreen,
                                 fontWeight: FontWeight.w600,
@@ -236,7 +275,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
                         itemCount: _pelangganList.length,
                         itemBuilder: (context, index) {
                           final p = _pelangganList[index];
@@ -253,7 +292,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                               ),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(14.0),
+                              padding: const EdgeInsets.all(14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -262,13 +301,14 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       CircleAvatar(
-                                        radius: 20,
+                                        radius: 21,
                                         backgroundColor: warnaSoftSage,
                                         child: Text(
                                           p.namaPelanggan.isNotEmpty
                                               ? p.namaPelanggan[0].toUpperCase()
                                               : 'P',
                                           style: const TextStyle(
+                                            fontFamily: 'Georgia',
                                             fontWeight: FontWeight.bold,
                                             color: warnaForestGreen,
                                           ),
@@ -283,12 +323,13 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                             Text(
                                               p.namaPelanggan,
                                               style: const TextStyle(
+                                                fontFamily: 'Georgia',
                                                 fontSize: 15,
                                                 fontWeight: FontWeight.bold,
                                                 color: warnaForestGreen,
                                               ),
                                             ),
-                                            const SizedBox(height: 2),
+                                            const SizedBox(height: 3),
                                             Text(
                                               'Terdaftar: ${p.createdAt}',
                                               style: TextStyle(
@@ -308,9 +349,11 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                         decoration: BoxDecoration(
                                           color: warnaSoftOrange,
                                           borderRadius:
-                                              BorderRadius.circular(6),
+                                              BorderRadius.circular(7),
                                           border: Border.all(
-                                            color: warnaAccentOrange,
+                                            color: warnaAccentOrange.withValues(
+                                              alpha: 0.7,
+                                            ),
                                           ),
                                         ),
                                         child: Text(
@@ -324,7 +367,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 18),
+                                  const Divider(height: 20),
 
                                   // Baris Kontak WhatsApp
                                   Row(
@@ -334,7 +377,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                         size: 16,
                                         color: warnaForestGreen,
                                       ),
-                                      const SizedBox(width: 6),
+                                      const SizedBox(width: 7),
                                       Text(
                                         p.nomorWa,
                                         style: const TextStyle(
@@ -345,7 +388,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 8),
 
                                   // Baris Alamat Domisili
                                   Row(
@@ -356,15 +399,16 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                         Icons.place,
                                         size: 16,
                                         color: warnaForestGreen.withValues(
-                                          alpha: 0.7,
+                                          alpha: 0.72,
                                         ),
                                       ),
-                                      const SizedBox(width: 6),
+                                      const SizedBox(width: 7),
                                       Expanded(
                                         child: Text(
                                           p.alamat,
                                           style: TextStyle(
                                             fontSize: 12,
+                                            height: 1.35,
                                             color: warnaForestGreen.withValues(
                                               alpha: 0.85,
                                             ),
@@ -373,7 +417,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: 14),
 
                                   // Baris Tombol Aksi & Navigasi GPS
                                   Row(
@@ -389,12 +433,12 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                             ),
                                             icon: const Icon(
                                               Icons.directions,
-                                              size: 16,
+                                              size: 17,
                                             ),
                                             label: const Text(
                                               'Rute Google Maps',
                                               style: TextStyle(
-                                                fontSize: 11.5,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -403,12 +447,12 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                               foregroundColor: warnaCreamBg,
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 10,
+                                                horizontal: 12,
                                                 vertical: 10,
                                               ),
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(8),
+                                                    BorderRadius.circular(10),
                                               ),
                                             ),
                                           ),
@@ -418,12 +462,12 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 10,
-                                              vertical: 9,
+                                              vertical: 10,
                                             ),
                                             decoration: BoxDecoration(
                                               color: Colors.grey.shade200,
                                               borderRadius:
-                                                  BorderRadius.circular(8),
+                                                  BorderRadius.circular(10),
                                               border: Border.all(
                                                 color: Colors.grey.shade300,
                                               ),
@@ -434,14 +478,14 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                               children: [
                                                 Icon(
                                                   Icons.location_off,
-                                                  size: 14,
+                                                  size: 15,
                                                   color: Colors.grey,
                                                 ),
-                                                SizedBox(width: 4),
+                                                SizedBox(width: 5),
                                                 Text(
                                                   'GPS Belum Terekam',
                                                   style: TextStyle(
-                                                    fontSize: 11,
+                                                    fontSize: 11.5,
                                                     color: Colors.grey,
                                                   ),
                                                 ),
@@ -452,41 +496,58 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
                                       const SizedBox(width: 8),
 
                                       // Tombol Edit
-                                      IconButton.filledTonal(
-                                        onPressed: () async {
-                                          final refresh = await Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (ctx) =>
-                                                  FormPelangganPage(
-                                                pelanggan: p,
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: warnaSoftSage.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(9),
+                                        ),
+                                        child: IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () async {
+                                            final refresh =
+                                                await Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (ctx) =>
+                                                    FormPelangganPage(
+                                                  pelanggan: p,
+                                                ),
                                               ),
-                                            ),
-                                          );
-                                          if (refresh == true) {
-                                            _muatDataPelanggan();
-                                          }
-                                        },
-                                        icon: const Icon(Icons.edit, size: 18),
-                                        tooltip: 'Edit Data Pelanggan',
-                                        style: IconButton.styleFrom(
-                                          backgroundColor: warnaSoftSage,
-                                          foregroundColor: warnaForestGreen,
+                                            );
+                                            if (refresh == true) {
+                                              _muatDataPelanggan();
+                                            }
+                                          },
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 19,
+                                            color: warnaForestGreen,
+                                          ),
+                                          tooltip: 'Edit Data Pelanggan',
                                         ),
                                       ),
+                                      const SizedBox(width: 6),
 
                                       // Tombol Hapus
-                                      IconButton.filledTonal(
-                                        onPressed: () =>
-                                            _konfirmasiHapusPelanggan(p),
-                                        icon: const Icon(
-                                          Icons.delete_outline,
-                                          size: 18,
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.red.shade50,
+                                          borderRadius:
+                                              BorderRadius.circular(9),
                                         ),
-                                        tooltip: 'Hapus Pelanggan',
-                                        style: IconButton.styleFrom(
-                                          backgroundColor: Colors.red.shade50,
-                                          foregroundColor: Colors.red,
+                                        child: IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () =>
+                                              _konfirmasiHapusPelanggan(p),
+                                          icon: Icon(
+                                            Icons.delete_outline,
+                                            size: 19,
+                                            color: Colors.red.shade700,
+                                          ),
+                                          tooltip: 'Hapus Pelanggan',
                                         ),
                                       ),
                                     ],
@@ -514,6 +575,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
         },
         backgroundColor: warnaAccentOrange,
         foregroundColor: Colors.white,
+        elevation: 3,
         icon: const Icon(Icons.person_add),
         label: const Text(
           'Tambah Member',
