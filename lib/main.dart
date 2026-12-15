@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
 
+import 'pages/dashboard_page.dart';
 import 'pages/splash_screen_page.dart';
 
 void main() {
-  runApp(const SembakoMartApp());
+  runApp(const BahariMartApp());
 }
 
-class SembakoMartApp extends StatelessWidget {
-  const SembakoMartApp({super.key});
+class BahariMartApp extends StatelessWidget {
+  const BahariMartApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SembakoMart',
+      title: 'BAHARI MART',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF166534)),
+        scaffoldBackgroundColor: warnaCreamBg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: warnaForestGreen,
+          primary: warnaForestGreen,
+          secondary: warnaAccentOrange,
+          surface: warnaCardSurface,
+        ),
         appBarTheme: const AppBarTheme(
-          centerTitle: true,
-          elevation: 2,
-          backgroundColor: Color(0xFF166534),
-          foregroundColor: Colors.white,
+          elevation: 0,
+          backgroundColor: warnaForestGreen,
+          foregroundColor: warnaCreamBg,
         ),
       ),
       home: const SplashScreenPage(),
