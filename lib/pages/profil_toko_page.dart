@@ -14,6 +14,12 @@ class ProfilTokoPage extends StatefulWidget {
 }
 
 class ProfilTokoPageState extends State<ProfilTokoPage> {
+  static const List<String> _defaultAnggotaKelompok = [
+    'Anjani Dwi',
+    'Anggota Kelompok 2',
+    'Anggota Kelompok 3',
+  ];
+
   final _namaTokoController = TextEditingController();
   final _alamatController = TextEditingController();
   final _noWaController = TextEditingController();
@@ -22,6 +28,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
   bool _sedangMenyimpan = false;
   String _activeCashierName = 'Belum Ditentukan';
   int _jumlahPelanggan = 0;
+  List<String> _anggotaKelompok = List<String>.from(_defaultAnggotaKelompok);
 
   @override
   void initState() {
@@ -41,6 +48,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
   Future<void> _muatProfilToko() async {
     final prefs = await SharedPreferences.getInstance();
     final totalMember = await DatabaseHelper.instance.countPelanggan();
+    final tersimpan = prefs.getStringList('anggota_kelompok_baharimart');
     if (!mounted) return;
     setState(() {
       _namaTokoController.text = prefs.getString('nama_toko') ?? 'BAHARI MART';
@@ -54,6 +62,9 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
       _activeCashierName =
           prefs.getString('active_cashier_name') ?? 'Belum Ditentukan';
       _jumlahPelanggan = totalMember;
+      if (tersimpan != null && tersimpan.isNotEmpty) {
+        _anggotaKelompok = tersimpan;
+      }
     });
   }
 
@@ -65,6 +76,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
     await prefs.setString('alamat_toko', _alamatController.text.trim());
     await prefs.setString('no_wa', _noWaController.text.trim());
     await prefs.setString('footer_struk', _footerController.text.trim());
+    await prefs.setStringList('anggota_kelompok_baharimart', _anggotaKelompok);
 
     if (!mounted) return;
     setState(() => _sedangMenyimpan = false);
@@ -78,11 +90,99 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
     );
   }
 
+  Future<void> _editAnggotaKelompok() async {
+    final teksController = TextEditingController(
+      text: _anggotaKelompok.join('\n'),
+    );
+
+    final hasil = await showDialog<List<String>>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: warnaCardSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Anggota Kelompok',
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: warnaForestGreen,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Tulis satu nama per baris:',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: warnaForestGreen.withValues(alpha: 0.75),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: teksController,
+                maxLines: 5,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: warnaCreamBg,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: warnaForestGreen,
+                foregroundColor: warnaCreamBg,
+              ),
+              onPressed: () {
+                final daftar = teksController.text
+                    .split('\n')
+                    .map((e) => e.trim())
+                    .where((e) => e.isNotEmpty)
+                    .toList();
+                Navigator.pop(ctx, daftar);
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+
+    teksController.dispose();
+
+    if (hasil != null && hasil.isNotEmpty && mounted) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('anggota_kelompok_baharimart', hasil);
+      if (!mounted) return;
+      setState(() => _anggotaKelompok = hasil);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCashierSet =
         _activeCashierName.trim().isNotEmpty &&
         _activeCashierName != 'Belum Ditentukan';
+    final alamatTampil = _alamatController.text.trim().isEmpty
+        ? 'Jl. Brigjend H. Hasan Basry, Banjarmasin'
+        : _alamatController.text.trim();
+    final waTampil = _noWaController.text.trim().isEmpty
+        ? '081234567890'
+        : _noWaController.text.trim();
 
     return Scaffold(
       backgroundColor: warnaCreamBg,
@@ -301,6 +401,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
             // 1. Nama Toko
             TextFormField(
               controller: _namaTokoController,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: 'Nama Toko / Usaha',
                 prefixIcon: const Icon(Icons.store, color: warnaForestGreen),
@@ -330,6 +431,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
             TextFormField(
               controller: _alamatController,
               maxLines: 2,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: 'Alamat Toko',
                 prefixIcon: const Icon(
@@ -362,6 +464,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
             TextFormField(
               controller: _noWaController,
               keyboardType: TextInputType.phone,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: 'Nomor WhatsApp / Kontak Toko',
                 prefixIcon: const Icon(
@@ -456,7 +559,7 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
             ),
             const SizedBox(height: 20),
 
-            // KARTU FILOSOFI BRAND BAHARI MART
+            // KARTU INFORMASI LANJUTAN, LOKASI & ANGGOTA KELOMPOK
             Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
@@ -499,13 +602,15 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const Text(
-                          'Filosofi BAHARI MART',
-                          style: TextStyle(
-                            fontFamily: 'Georgia',
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                            color: warnaForestGreen,
+                        const Expanded(
+                          child: Text(
+                            'Filosofi & Informasi BAHARI MART',
+                            style: TextStyle(
+                              fontFamily: 'Georgia',
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              color: warnaForestGreen,
+                            ),
                           ),
                         ),
                       ],
@@ -543,6 +648,138 @@ class ProfilTokoPageState extends State<ProfilTokoPage> {
                         height: 1.5,
                         color: warnaForestGreen.withValues(alpha: 0.85),
                       ),
+                    ),
+                    const Divider(height: 22),
+
+                    // INFORMASI LOKASI & KONTAK
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.location_on_rounded,
+                          size: 17,
+                          color: warnaAccentOrange,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Lokasi Toko',
+                                style: TextStyle(
+                                  fontFamily: 'Georgia',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                  color: warnaForestGreen,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                alamatTampil,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: warnaForestGreen.withValues(
+                                    alpha: 0.82,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Kontak / WA: $waTampil',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: warnaForestGreen.withValues(
+                                    alpha: 0.75,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 22),
+
+                    // ANGGOTA KELOMPOK
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.groups_rounded,
+                              size: 17,
+                              color: warnaForestGreen,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Anggota Kelompok',
+                              style: TextStyle(
+                                fontFamily: 'Georgia',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                                color: warnaForestGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            foregroundColor: warnaAccentOrange,
+                          ),
+                          onPressed: _editAnggotaKelompok,
+                          icon: const Icon(Icons.edit_outlined, size: 14),
+                          label: const Text(
+                            'Edit',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _anggotaKelompok.map((nama) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: warnaCreamBg.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: warnaForestGreen.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.person_outline,
+                                size: 14,
+                                color: warnaForestGreen,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                nama,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: warnaForestGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ],
                 ),
