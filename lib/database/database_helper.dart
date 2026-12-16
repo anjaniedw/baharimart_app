@@ -188,40 +188,124 @@ class DatabaseHelper {
     }
   }
 
+  double _hargaEfektifProduk(Produk p) {
+    final diskon = p.diskonPersen.clamp(0, 100);
+    return (p.harga * (1 - (diskon / 100.0))).roundToDouble();
+  }
+
   Future<void> _seedTransaksiAwal(Database db) async {
     try {
+      final rowsProduk = await db.query('produk', orderBy: 'id ASC');
+      if (rowsProduk.isEmpty) return;
+
+      final produkList = rowsProduk.map((m) => Produk.fromMap(m)).toList();
+
+      Produk cariProduk(String namaMengandung, int fallbackIndex) {
+        final lower = namaMengandung.toLowerCase();
+        for (final p in produkList) {
+          if (p.nama.toLowerCase().contains(lower)) {
+            return p;
+          }
+        }
+        return produkList[fallbackIndex % produkList.length];
+      }
+
+      final pBeras = cariProduk('beras', 0);
+      final pMinyak = cariProduk('minyak', 1);
+      final pGula = cariProduk('gula', 2);
+      final pTelur = cariProduk('telur', 3);
+
+      final hargaBeras = _hargaEfektifProduk(pBeras);
+      final hargaMinyak = _hargaEfektifProduk(pMinyak);
+      final hargaGula = _hargaEfektifProduk(pGula);
+      final hargaTelur = _hargaEfektifProduk(pTelur);
+
       final now = DateTime.now();
       final tglStr = now.toIso8601String();
       final dateCode =
           '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-      final idT1 = await db.rawInsert('''
+      final subtotal1A = hargaBeras * 1;
+      final subtotal1B = hargaMinyak * 1;
+      final total1 = subtotal1A + subtotal1B;
+      final bayar1 = ((total1 / 10000).ceil() * 10000).toDouble();
+      final kembali1 = bayar1 - total1;
+
+      final idT1 = await db.rawInsert(
+        '''
         INSERT INTO transaksi (nomor_faktur, tanggal_transaksi, id_karyawan, id_pelanggan, total_item, total_belanja, nominal_bayar, nominal_kembali, metode_pembayaran, status_transaksi)
-        VALUES ('INV-$dateCode-001', '$tglStr', 1, 1, 2, 108000, 120000, 12000, 'TUNAI', 'SELESAI')
-      ''');
+        VALUES (?, ?, 1, 1, 2, ?, ?, ?, 'TUNAI', 'SELESAI')
+        ''',
+        ['INV-$dateCode-001', tglStr, total1, bayar1, kembali1],
+      );
 
-      await db.rawInsert('''
+      await db.rawInsert(
+        '''
         INSERT INTO detail_transaksi (id_transaksi, id_produk, nama_produk, harga_satuan, jumlah_qty, subtotal)
-        VALUES ($idT1, 1, 'Beras Banjar Super 5kg', 72000, 1, 72000)
-      ''');
-      await db.rawInsert('''
+        VALUES (?, ?, ?, ?, 1, ?)
+        ''',
+        [
+          idT1,
+          pBeras.id ?? 1,
+          pBeras.nama,
+          hargaBeras,
+          subtotal1A,
+        ],
+      );
+      await db.rawInsert(
+        '''
         INSERT INTO detail_transaksi (id_transaksi, id_produk, nama_produk, harga_satuan, jumlah_qty, subtotal)
-        VALUES ($idT1, 2, 'Minyak Goreng Bimoli 2L', 36000, 1, 36000)
-      ''');
+        VALUES (?, ?, ?, ?, 1, ?)
+        ''',
+        [
+          idT1,
+          pMinyak.id ?? 2,
+          pMinyak.nama,
+          hargaMinyak,
+          subtotal1B,
+        ],
+      );
 
-      final idT2 = await db.rawInsert('''
+      final subtotal2A = hargaGula * 1;
+      final subtotal2B = hargaTelur * 1;
+      final total2 = subtotal2A + subtotal2B;
+      final bayar2 = ((total2 / 10000).ceil() * 10000).toDouble();
+      final kembali2 = bayar2 - total2;
+
+      final idT2 = await db.rawInsert(
+        '''
         INSERT INTO transaksi (nomor_faktur, tanggal_transaksi, id_karyawan, id_pelanggan, total_item, total_belanja, nominal_bayar, nominal_kembali, metode_pembayaran, status_transaksi)
-        VALUES ('INV-$dateCode-002', '$tglStr', 1, 2, 3, 46000, 50000, 4000, 'QRIS', 'SELESAI')
-      ''');
+        VALUES (?, ?, 1, 2, 2, ?, ?, ?, 'QRIS', 'SELESAI')
+        ''',
+        ['INV-$dateCode-002', tglStr, total2, bayar2, kembali2],
+      );
 
-      await db.rawInsert('''
+      await db.rawInsert(
+        '''
         INSERT INTO detail_transaksi (id_transaksi, id_produk, nama_produk, harga_satuan, jumlah_qty, subtotal)
-        VALUES ($idT2, 3, 'Gula Pasir Gulaku 1kg', 18000, 1, 18000)
-      ''');
-      await db.rawInsert('''
+        VALUES (?, ?, ?, ?, 1, ?)
+        ''',
+        [
+          idT2,
+          pGula.id ?? 3,
+          pGula.nama,
+          hargaGula,
+          subtotal2A,
+        ],
+      );
+      await db.rawInsert(
+        '''
         INSERT INTO detail_transaksi (id_transaksi, id_produk, nama_produk, harga_satuan, jumlah_qty, subtotal)
-        VALUES ($idT2, 4, 'Telur Ayam Ras 1kg', 28000, 1, 28000)
-      ''');
+        VALUES (?, ?, ?, ?, 1, ?)
+        ''',
+        [
+          idT2,
+          pTelur.id ?? 4,
+          pTelur.nama,
+          hargaTelur,
+          subtotal2B,
+        ],
+      );
     } catch (_) {}
   }
 
@@ -341,7 +425,6 @@ class DatabaseHelper {
     return 'INV-$dateCode-$counterStr';
   }
 
-  // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris dari tabel detail_transaksi
   Future<List> getTopProdukTerlaris({int limit = 5}) async {
     final db = await instance.database;
     final result = await db.rawQuery(

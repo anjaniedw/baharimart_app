@@ -23,12 +23,14 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
   );
 
   late Future<List<Transaksi>> _transaksiFuture;
-  late Future<List> _topProdukFuture;
 
   _ModePeriode _modePeriode = _ModePeriode.tanggal;
   DateTime _selectedDate = DateTime.now();
   int _selectedMonth = DateTime.now().month;
   int _selectedYear = DateTime.now().year;
+
+  String _periodeTopSignature = '';
+  Future<List<dynamic>>? _topProdukPeriodeFuture;
 
   @override
   void initState() {
@@ -39,7 +41,8 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
   void muatDataRiwayat() {
     setState(() {
       _transaksiFuture = DatabaseHelper.instance.getAllTransaksi();
-      _topProdukFuture = DatabaseHelper.instance.getTopProdukTerlaris(limit: 5);
+      _periodeTopSignature = '';
+      _topProdukPeriodeFuture = null;
     });
   }
 
@@ -74,6 +77,72 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
         final mulai = _awalHari(akhir.subtract(const Duration(days: 364)));
         return !dt.isBefore(mulai) && !dt.isAfter(akhir);
     }
+  }
+
+  String _buatSignaturePeriode(List<Transaksi> trxTerfilter) {
+    final ids = trxTerfilter
+        .map((t) => '${t.id ?? t.nomorFaktur}:${t.totalBelanja}:${t.totalItem}')
+        .join(',');
+    return '${_modePeriode.name}|${_selectedDate.toIso8601String()}|$_selectedMonth|$_selectedYear|$ids';
+  }
+
+  Future<List<dynamic>> _hitungTopProdukDariTransaksi(
+    List<Transaksi> trxTerfilter, {
+    int limit = 5,
+  }) async {
+    if (trxTerfilter.isEmpty) return [];
+
+    final Map<String, Map<String, dynamic>> rekap = {};
+
+    for (final trx in trxTerfilter) {
+      if (trx.id == null) continue;
+      final details = await DatabaseHelper.instance.getDetailTransaksi(trx.id!);
+      for (final d in details) {
+        final key = '${d.idProduk}_${d.namaProduk}';
+        final current = rekap[key];
+        if (current == null) {
+          rekap[key] = {
+            'id_produk': d.idProduk,
+            'nama_produk': d.namaProduk,
+            'total_qty': d.jumlahQty,
+            'total_omzet': d.subtotal,
+          };
+        } else {
+          current['total_qty'] = (current['total_qty'] as int) + d.jumlahQty;
+          current['total_omzet'] =
+              (current['total_omzet'] as double) + d.subtotal;
+        }
+      }
+    }
+
+    final list = rekap.values.toList()
+      ..sort((a, b) {
+        final qtyA = (a['total_qty'] as num).toInt();
+        final qtyB = (b['total_qty'] as num).toInt();
+        if (qtyB != qtyA) return qtyB.compareTo(qtyA);
+        final omzetA = (a['total_omzet'] as num).toDouble();
+        final omzetB = (b['total_omzet'] as num).toDouble();
+        return omzetB.compareTo(omzetA);
+      });
+
+    if (list.length > limit) {
+      return list.sublist(0, limit);
+    }
+    return list;
+  }
+
+  Future<List<dynamic>> _ambilTopProdukTersinkron(
+    List<Transaksi> trxTerfilter,
+  ) {
+    final sig = _buatSignaturePeriode(trxTerfilter);
+    if (_periodeTopSignature != sig || _topProdukPeriodeFuture == null) {
+      _periodeTopSignature = sig;
+      _topProdukPeriodeFuture = _hitungTopProdukDariTransaksi(
+        trxTerfilter,
+        limit: 5,
+      );
+    }
+    return _topProdukPeriodeFuture!;
   }
 
   String get _judulOmzet {
@@ -1022,9 +1091,36 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  FutureBuilder<List>(
-                    future: _topProdukFuture,
+                  FutureBuilder<List<dynamic>>(
+                    future: _ambilTopProdukTersinkron(trxTerfilter),
                     builder: (context, topSnap) {
+                      if (topSnap.connectionState == ConnectionState.waiting &&
+                          topSnap.data == null) {
+                        return Card(
+                          elevation: 0,
+                          color: warnaCardSurface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(
+                              color: warnaForestGreen.withValues(alpha: 0.15),
+                            ),
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.all(14),
+                            child: Center(
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: warnaForestGreen,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
                       final topList = topSnap.data ?? [];
                       if (topList.isEmpty) {
                         return Card(
@@ -1039,7 +1135,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Text(
-                              'Belum ada data produk terjual.',
+                              'Belum ada data produk terjual pada $_badgePeriode.',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: warnaForestGreen.withValues(alpha: 0.7),
@@ -1062,7 +1158,7 @@ class RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                           padding: const EdgeInsets.all(12),
                           child: Column(
                             children: List.generate(topList.length, (i) {
-                              final row = topList[i];
+                              final row = topList[i] as Map<String, dynamic>;
                               final nama =
                                   row['nama_produk']?.toString() ?? 'Produk';
                               final totalQty =
