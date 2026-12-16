@@ -24,13 +24,14 @@
 - Pembaruan stok otomatis setiap kali transaksi kasir selesai diproses.
 
 ### 4. Riwayat Transaksi, Struk Thermal & Ekspor CSV
-- Daftar faktur penjualan lengkap dengan detail item tiap transaksi.
+- Daftar faktur penjualan lengkap dengan detail item tiap transaksi serta analisis produk terlaris.
+- **Filter Periode Omset**: Pemantauan omzet, total faktur, dan item terjual berdasarkan **Tanggal**, **Bulan**, **Tahun**, serta rekap **1 Tahun** (365 hari terakhir).
 - Pratinjau struk thermal **58mm** siap cetak.
 - Ekspor rekap laporan transaksi ke format **CSV**.
 
 ### 5. Manajemen Toko, Karyawan & Pelanggan GPS
-- Pengaturan profil toko **BAHARI MART** dan pergantian sesi kasir aktif.
-- Pengelolaan data member pelanggan lengkap dengan nomor WhatsApp dan koordinat lokasi **GPS**.
+- Pengaturan profil toko **BAHARI MART**, pergantian sesi kasir aktif, serta manajemen karyawan dan data member pelanggan beserta koordinat lokasi **GPS**.
+- **Filosofi, Lokasi & Tim Pengembang**: Menampilkan filosofi *"Kebutuhan Lengkap, Belanja Praktis."*, informasi lokasi serta kontak toko, dan daftar anggota kelompok yang dapat dikelola langsung.
 
 ---
 
@@ -49,10 +50,11 @@ lib/
 │   └── transaksi.dart              # Model header & detail faktur transaksi
 ├── pages/
 │   ├── dashboard_page.dart         # Halaman Beranda & pemilihan cepat produk
+│   ├── kelola_karyawan_page.dart   # Halaman manajemen karyawan & kasir aktif
 │   ├── kelola_pelanggan_page.dart  # Halaman manajemen member & lokasi GPS
 │   ├── main_navigation_page.dart   # Navigasi utama 5 tab & sinkronisasi Beranda -> Kasir
-│   ├── profil_toko_page.dart       # Halaman profil toko & pergantian kasir aktif
-│   ├── riwayat_transaksi_page.dart # Halaman riwayat faktur, pratinjau struk & ekspor CSV
+│   ├── profil_toko_page.dart       # Halaman profil toko, lokasi, anggota tim & kasir aktif
+│   ├── riwayat_transaksi_page.dart # Halaman riwayat faktur, filter periode, struk & ekspor CSV
 │   ├── splash_screen_page.dart     # Layar pembuka aplikasi
 │   ├── stok_page.dart              # Halaman manajemen inventaris & stok produk
 │   └── transaksi_pos_page.dart     # Halaman transaksi Kasir (POS) & pembayaran
